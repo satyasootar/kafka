@@ -25,7 +25,12 @@
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
     ></script>
+
+<script src="/socket.io/socket.io.js"></script>
     <script>
+        const socket = io()
+
+
       const map = L.map("map").setView([51.505, -0.09], 13);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
@@ -64,10 +69,44 @@
             },
             { enableHighAccuracy: true }
           );
+
+          return new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(
+              (position) => {
+                const { latitude, longitude } = position.coords;
+                resolve({ latitude, longitude });
+              },
+              (error) => {
+                reject(error);
+              },
+              { enableHighAccuracy: true }
+            );
+          });
         } else {
           console.error("Geolocation is not supported by this browser.");
         }
+        
       }
+
+
+      let userMarker = null;
+      async function main() {
+
+        setInterval(async () => {
+          const { latitude, longitude } = await getCurrentLocation();
+          socket.emit("client:location:update", { latitude, longitude });
+          if(!userMarker) {
+            userMarker = L.marker([latitude, longitude]).addTo(map).bindPopup("You are here!").openPopup();
+          } else {
+            userMarker.setLatLng([latitude, longitude]);
+          }    
+          console.log(`Updated Location - Latitude: ${latitude}, Longitude: ${longitude}`);
+        }, 5000);
+
+        L.marker([userLocation.latitude, userLocation.longitude]).addTo(map).bindPopup("You are here!").openPopup();
+      }
+
+      window.addEventListener("load", main);
     </script>
   </body>
 </html>

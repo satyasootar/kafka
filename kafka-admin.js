@@ -1,4 +1,4 @@
-import { kafkaclient } from "./kafka-client";
+import { kafkaclient } from "./kafka-client.js";
 
 async function setup(){
     const admin = kafkaclient.admin()
@@ -12,3 +12,8 @@ async function setup(){
 
     await admin.disconnect()
 }
+
+setup().catch((error) => {
+    console.error("Kafka admin setup failed:", error)
+    process.exitCode = 1
+})

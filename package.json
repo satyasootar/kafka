@@ -3,7 +3,10 @@
   "types": "module",
   "main": "index.js",
   "scripts": {
-    "dev": "node --watch index.js"
+    "dev": "node --watch index.js",
+    "dev:server": "node --watch index.js",
+    "dev:processor": "node --watch database-processor.js",
+    "kafka:admin": "node kafka-admin.js"
   },
   "devEngines": {
     "packageManager": {

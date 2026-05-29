@@ -2,111 +2,57 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0"
-    />
-    <title>Live location tracker</title>
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-      crossorigin=""
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign in</title>
+    <link rel="stylesheet" href="/styles.css" />
   </head>
-  <body
-    style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh;"
-  >
-    <h1>Live location tracker</h1>
-    <p>Open the console to see the location updates.</p>
-    <div id="map" style="width: 100%; height: 100%;"></div>
-    <script
-      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-      crossorigin=""
-    ></script>
+  <body class="auth-page">
+    <main class="auth-shell">
+      <section class="hero-panel">
+        <p class="eyebrow">Location stream</p>
+        <h1>Track live movement with Kafka and Socket.IO.</h1>
+        <p class="hero-copy">
+          Sign in with OAuth2 or skip it and use a username for the demo flow.
+          Once inside, the browser sends location updates at intervals and the
+          map stays in sync with Kafka-backed live events.
+        </p>
+      </section>
 
-<script src="/socket.io/socket.io.js"></script>
-    <script>
-        const socket = io()
+      <section class="card auth-card">
+        <div class="card-head">
+          <p class="card-kicker">Authentication</p>
+          <h2>Choose a sign-in path</h2>
+        </div>
 
+        <a id="oauth-button" class="button button--primary" href="/auth/oidc/start">
+          Continue with OAuth2
+        </a>
 
-      const map = L.map("map").setView([51.505, -0.09], 13);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution:
-          '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      }).addTo(map);
+        <button id="skip-oauth-button" class="button button--ghost" type="button">
+          Skip OAuth and use a username
+        </button>
 
-      const marker = L.marker([51.5, -0.09]).addTo(map);
+        <form id="username-form" class="stack" autocomplete="off" novalidate>
+          <label class="field">
+            <span>Username</span>
+            <input
+              id="username-input"
+              name="username"
+              type="text"
+              maxlength="40"
+              placeholder="Enter a display name"
+              required
+            />
+          </label>
 
-      if (navigator.geolocation) {
-        navigator.geolocation.watchPosition(
-          (position) => {
-            const { latitude, longitude } = position.coords;
-            console.log(`Latitude: ${latitude}, Longitude: ${longitude}`);
-            marker.setLatLng([latitude, longitude]);
-            map.setView([latitude, longitude], 13);
-          },
-          (error) => {
-            console.error("Error watching position:", error);
-          },
-          { enableHighAccuracy: true }
-        );
-      } else {
-        console.error("Geolocation is not supported by this browser.");
-      } 
+          <button class="button button--black" type="submit">Enter the map</button>
+        </form>
 
-      function getCurrentLocation() {
-        if (navigator.geolocation) {
-          navigator.geolocation.getCurrentPosition(
-            (position) => {
-              const { latitude, longitude } = position.coords;
-              console.log(`Current Location - Latitude: ${latitude}, Longitude: ${longitude}`);
-            },
-            (error) => {
-              console.error("Error getting current location:", error);
-            },
-            { enableHighAccuracy: true }
-          );
+        <p id="auth-note" class="note"></p>
+        <p id="auth-message" class="message" aria-live="polite"></p>
+      </section>
+    </main>
 
-          return new Promise((resolve, reject) => {
-            navigator.geolocation.getCurrentPosition(
-              (position) => {
-                const { latitude, longitude } = position.coords;
-                resolve({ latitude, longitude });
-              },
-              (error) => {
-                reject(error);
-              },
-              { enableHighAccuracy: true }
-            );
-          });
-        } else {
-          console.error("Geolocation is not supported by this browser.");
-        }
-        
-      }
-
-
-      let userMarker = null;
-      async function main() {
-
-        setInterval(async () => {
-          const { latitude, longitude } = await getCurrentLocation();
-          socket.emit("client:location:update", { latitude, longitude });
-          if(!userMarker) {
-            userMarker = L.marker([latitude, longitude]).addTo(map).bindPopup("You are here!").openPopup();
-          } else {
-            userMarker.setLatLng([latitude, longitude]);
-          }    
-          console.log(`Updated Location - Latitude: ${latitude}, Longitude: ${longitude}`);
-        }, 5000);
-
-        L.marker([userLocation.latitude, userLocation.longitude]).addTo(map).bindPopup("You are here!").openPopup();
-      }
-
-      window.addEventListener("load", main);
-    </script>
+    <script src="/login.js"></script>
   </body>
 </html>
